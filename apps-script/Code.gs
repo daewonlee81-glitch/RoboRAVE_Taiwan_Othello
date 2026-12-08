@@ -15,7 +15,8 @@
 const SH = { P: 'Participants', M: 'Matches', D: 'Draws' };
 const PH = ['id', 'created', 'name', 'dob', 'nationality', 'nat_name', 'division', 'status', 'note', 'lang'];
 const MH = ['id', 'division', 'stage', 'grp', 'round', 'slot', 'red', 'blue', 'red_score', 'blue_score',
-            'red_warn', 'blue_warn', 'winner', 'method', 'status', 'arena', 'updated', 'time'];
+            'red_warn', 'blue_warn', 'winner', 'method', 'status', 'arena', 'updated', 'time',
+            'red_blocks', 'blue_blocks', 'red_pen', 'blue_pen'];   // blocks / repair penalties as entered on site (for the score sheets)
 const DH = ['division', 'format', 'json', 'updated'];
 const DIVS = ['junior', 'senior'];
 

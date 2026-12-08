@@ -112,6 +112,7 @@ tr.wd td{opacity:.45}
 
     <!-- matches -->
     <section id="sec-matches" hidden>
+      <div class="toolbar" style="margin-bottom:10px"><b data-t="Documents"></b><button class="btn sm pri" id="docResults" data-t="Results sheet (print / PDF)"></button><button class="btn sm" id="docSheets" data-t="Score sheets with results (print / PDF)"></button><button class="btn sm" id="docCsv" data-t="Results CSV"></button><span class="muted" data-t="Saved results are filled in automatically. In the print window choose “Save as PDF”."></span></div>
       <div class="grid2">
         <div class="queue"><div id="queue"></div></div>
         <div><p class="muted" data-t="Click a match to run it. Results move players on automatically."></p><div id="miniBracket"></div></div>
@@ -216,7 +217,9 @@ tr.wd td{opacity:.45}
     'Shown on the public registration page. Times are Taiwan time.': ['顯示於公開報名頁。時間為台灣時間。', '공개 신청 페이지에 표시됩니다. 시간은 대만 시간입니다.'],
     'Start': ['開始', '시작'], 'End': ['結束', '끝'], 'Add row': ['新增一列', '행 추가'], 'Restore default': ['恢復預設', '기본값으로'], 'Save timetable': ['儲存時間表', '일정표 저장'],
     'Unsaved changes': ['尚未儲存', '저장 안 됨'], 'Default timetable (not saved yet)': ['預設時間表（尚未儲存）', '기본 일정표 (아직 저장 전)'], 'Now': ['進行中', '지금'],
-    'Print score sheets': ['列印計分表', '스코어 시트 인쇄'],
+    'Print score sheets': ['列印計分表', '스코어 시트 인쇄'], 'Documents': ['文件', '문서'],
+    'Results sheet (print / PDF)': ['比賽成績表（列印／PDF）', '경기 결과지 (인쇄 / PDF)'], 'Score sheets with results (print / PDF)': ['含結果的計分表（列印／PDF）', '결과 반영 스코어 시트 (인쇄 / PDF)'],
+    'Results CSV': ['成績 CSV', '결과 CSV'], 'Saved results are filled in automatically. In the print window choose “Save as PDF”.': ['已儲存的結果會自動填入。在列印視窗選擇「另存為 PDF」。', '저장된 결과가 자동으로 채워집니다. 인쇄 창에서 "PDF로 저장"을 고르세요.'],
     'First match': ['第一場', '첫 경기'], 'Minutes per match': ['每場分鐘', '경기당 분'], 'Arenas': ['場地數', '경기장 수'], 'Semifinals and finals from': ['準決賽與決賽開始', '준결승·결승 시작'],
     'Assign times automatically': ['自動排定時間', '시간 자동 배정'], 'Print': ['列印', '인쇄'], 'Time': ['時間', '시간'], 'Arena': ['場地', '경기장'], 'Stage': ['階段', '단계'], 'Red': ['紅方', '레드'], 'Blue': ['藍方', '블루'],
     'Assign times to all unfinished matches? Times you typed by hand are replaced.': ['要為所有未完成的比賽排定時間嗎？手動輸入的時間會被取代。', '끝나지 않은 모든 경기에 시간을 배정할까요? 직접 입력한 시간은 바뀝니다.'],
@@ -427,6 +430,10 @@ tr.wd td{opacity:.45}
     let v = e.target.value.trim(); if (f === 'time') { v = hm(v); e.target.value = v; }
     api('matches', { rows: [{ id: tr.dataset.id, [f]: v }] });
   });
+  const needDraw = () => { if (!S.matches.some(m => m.division === div)) { alert(T('No matches yet. Make the draw first.')); return true; } return false; };
+  $('#docResults').onclick = () => { if (!needDraw()) OT.printResults(S, div); };
+  $('#docSheets').onclick = () => { if (!needDraw()) OT.printScoreSheets(S, div); };
+  $('#docCsv').onclick = () => { if (!needDraw()) OT.downloadResultsCSV(S, div); };
   $('#ssPrint').onclick = () => { if (!S.matches.some(m => m.division === div)) return alert(T('No matches yet. Make the draw first.')); OT.printScoreSheets(S, div); };
   $('#mtPrint').onclick = () => { document.body.classList.add('print-mt'); window.print(); setTimeout(() => document.body.classList.remove('print-mt'), 500); };
 
@@ -475,7 +482,8 @@ tr.wd td{opacity:.45}
     const m = S.matches.find(x => x.id === id); if (!m || !real(m.red) || !real(m.blue)) return;
     const P = Pmap();
     R = { m, v: { red: { b: m.status === 'done' ? num(m.red_score) || 0 : 0, w: num(m.red_warn) || 0, pen: 0 }, blue: { b: m.status === 'done' ? num(m.blue_score) || 0 : 0, w: num(m.blue_warn) || 0, pen: 0 } }, winner: m.winner || '', method: m.method || 'points', locked: m.status === 'done' };
-    if (m.status === 'done') { R.v.red.b -= Math.max(0, R.v.blue.w - 1); R.v.blue.b -= Math.max(0, R.v.red.w - 1); R.v.red.b = Math.max(0, R.v.red.b); R.v.blue.b = Math.max(0, R.v.blue.b); }
+    if (m.status === 'done' && m.red_blocks !== '' && m.red_blocks != null) { R.v.red.b = num(m.red_blocks) || 0; R.v.blue.b = num(m.blue_blocks) || 0; R.v.red.pen = num(m.red_pen) || 0; R.v.blue.pen = num(m.blue_pen) || 0; }
+    else if (m.status === 'done') { R.v.red.b -= Math.max(0, R.v.blue.w - 1); R.v.blue.b -= Math.max(0, R.v.red.w - 1); R.v.red.b = Math.max(0, R.v.red.b); R.v.blue.b = Math.max(0, R.v.blue.b); }
     $('#rTitle').innerHTML = m.stage === 'G' ? `${esc(t('Group'))} ${esc(m.grp)} · ${esc(t('Round'))} ${esc(m.round)}` : m.grp === '3P' ? esc(t('3rd place')) : esc(OT.roundName(+m.round, JSON.parse(drawOf(m.division).json || '{}').rounds || 1));
     $('#rId').textContent = `${divName(m.division)} · ${m.id}`;
     [...$('#method').options].forEach(o => o.hidden = o.value === 'draw' && m.stage !== 'G');
@@ -514,7 +522,7 @@ tr.wd td{opacity:.45}
   $('#rSave').onclick = async () => {
     const m = R.m, meth = $('#method').value;
     if (meth !== 'draw' && !R.winner) { $('#rErr').textContent = T('Choose the winner.'); return; }
-    const row = Object.assign({}, m, { red_score: total('red'), blue_score: total('blue'), red_warn: R.v.red.w, blue_warn: R.v.blue.w, winner: meth === 'draw' ? '' : R.winner, method: meth === 'draw' ? 'points' : meth, status: 'done' });
+    const row = Object.assign({}, m, { red_score: total('red'), blue_score: total('blue'), red_warn: R.v.red.w, blue_warn: R.v.blue.w, red_blocks: R.v.red.b, blue_blocks: R.v.blue.b, red_pen: R.v.red.pen, blue_pen: R.v.blue.pen, winner: meth === 'draw' ? '' : R.winner, method: meth === 'draw' ? 'points' : meth, status: 'done' });
     const all = S.matches.map(x => x.id === m.id ? row : Object.assign({}, x));
     const changed = OT.propagate(m.division, drawOf(m.division), all);
     const rows = [row].concat(changed.filter(x => x.id !== m.id));
