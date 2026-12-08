@@ -208,7 +208,7 @@
   OT.GL = GL;
 
   // suggested format from the number of players
-  OT.suggest = n => n >= 8 ? { format: 'groups', groups: Math.max(2, Math.round(n / 4)), adv: 2 } : { format: 'knockout', groups: 0, adv: 0 };
+  OT.suggest = n => n >= 6 ? { format: 'groups', groups: Math.max(2, Math.round(n / 4)), adv: 2 } : { format: 'knockout', groups: 0, adv: 0 };
 
   // spread players with the same nationality across groups (snake deal)
   function dealGroups(players, g) {
@@ -217,7 +217,7 @@
     const order = [...by.values()].sort((a, b) => b.length - a.length).flat();
     const G = Array.from({ length: g }, () => []);
     order.forEach((p, i) => { const r = Math.floor(i / g), c = i % g; G[r % 2 ? g - 1 - c : c].push(p.id); });
-    return G;
+    return G.sort((x, y) => y.length - x.length);   // larger group first: 7 players → A 4 · B 3
   }
   // round robin (circle method) → [[a,b],…] per round
   function roundRobin(ids) {
@@ -228,6 +228,11 @@
       for (let i = 0; i < n / 2; i++) { const x = a[i], y = a[n - 1 - i]; if (x && y) ms.push(r % 2 ? [y, x] : [x, y]); }
       R.push(ms); a.splice(1, 0, a.pop());
     }
+    // fixed, readable order: red = the earlier slot, rounds ordered by the first slot's opponent (A1–A2, A1–A3, A1–A4; its rest round last)
+    const ix = new Map(ids.map((id, i) => [id, i])), lo = m => Math.min(ix.get(m[0]), ix.get(m[1]));
+    R.forEach(ms => { ms.forEach(m => { if (ix.get(m[0]) > ix.get(m[1])) m.reverse(); }); ms.sort((x, y) => lo(x) - lo(y)); });
+    const key = ms => { const m = ms.find(m => m[0] === ids[0]); return m ? ix.get(m[1]) : ids.length; };
+    R.sort((x, y) => key(x) - key(y));
     return R;
   }
   const seedOrder = size => { let o = [1, 2]; while (o.length < size) { const m = o.length * 2 + 1; o = o.flatMap(s => [s, m - s]); } return o; };

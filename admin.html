@@ -137,7 +137,7 @@ tr.wd td{opacity:.45}
         <div class="toolbar" style="margin-top:10px"><button class="btn sm" id="evAdd" data-t="Add row"></button><button class="btn sm" id="evReset" data-t="Restore default"></button><button class="btn pri sm" id="evSave" data-t="Save timetable"></button><span class="muted" id="evState"></span></div>
       </div>
       <div class="card" style="margin-top:14px">
-        <div class="toolbar" style="justify-content:space-between"><h3 style="margin:0" data-t="Match timetable"></h3><button class="btn sm" id="mtPrint" data-t="Print"></button></div>
+        <div class="toolbar" style="justify-content:space-between"><h3 style="margin:0" data-t="Match timetable"></h3><span><button class="btn sm" id="ssPrint" data-t="Print score sheets"></button> <button class="btn sm" id="mtPrint" data-t="Print"></button></span></div>
         <div class="toolbar">
           <label><span data-t="First match"></span> <input type="time" id="cStart" step="60"></label>
           <label><span data-t="Minutes per match"></span> <input type="number" id="cSlot" min="1" max="30" style="width:70px"></label>
@@ -180,6 +180,7 @@ tr.wd td{opacity:.45}
 
 <script src="config.js"></script>
 <script src="ot.js"></script>
+<script src="sheets.js"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s), t = OT.t, C = OT.C, esc = OT.esc, num = OT.num;
@@ -215,6 +216,7 @@ tr.wd td{opacity:.45}
     'Shown on the public registration page. Times are Taiwan time.': ['顯示於公開報名頁。時間為台灣時間。', '공개 신청 페이지에 표시됩니다. 시간은 대만 시간입니다.'],
     'Start': ['開始', '시작'], 'End': ['結束', '끝'], 'Add row': ['新增一列', '행 추가'], 'Restore default': ['恢復預設', '기본값으로'], 'Save timetable': ['儲存時間表', '일정표 저장'],
     'Unsaved changes': ['尚未儲存', '저장 안 됨'], 'Default timetable (not saved yet)': ['預設時間表（尚未儲存）', '기본 일정표 (아직 저장 전)'], 'Now': ['進行中', '지금'],
+    'Print score sheets': ['列印計分表', '스코어 시트 인쇄'],
     'First match': ['第一場', '첫 경기'], 'Minutes per match': ['每場分鐘', '경기당 분'], 'Arenas': ['場地數', '경기장 수'], 'Semifinals and finals from': ['準決賽與決賽開始', '준결승·결승 시작'],
     'Assign times automatically': ['自動排定時間', '시간 자동 배정'], 'Print': ['列印', '인쇄'], 'Time': ['時間', '시간'], 'Arena': ['場地', '경기장'], 'Stage': ['階段', '단계'], 'Red': ['紅方', '레드'], 'Blue': ['藍方', '블루'],
     'Assign times to all unfinished matches? Times you typed by hand are replaced.': ['要為所有未完成的比賽排定時間嗎？手動輸入的時間會被取代。', '끝나지 않은 모든 경기에 시간을 배정할까요? 직접 입력한 시간은 바뀝니다.'],
@@ -425,6 +427,7 @@ tr.wd td{opacity:.45}
     let v = e.target.value.trim(); if (f === 'time') { v = hm(v); e.target.value = v; }
     api('matches', { rows: [{ id: tr.dataset.id, [f]: v }] });
   });
+  $('#ssPrint').onclick = () => { if (!S.matches.some(m => m.division === div)) return alert(T('No matches yet. Make the draw first.')); OT.printScoreSheets(S, div); };
   $('#mtPrint').onclick = () => { document.body.classList.add('print-mt'); window.print(); setTimeout(() => document.body.classList.remove('print-mt'), 500); };
 
   /* ---------- swap / replace players ---------- */
